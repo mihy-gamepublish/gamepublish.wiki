@@ -1,0 +1,147 @@
+服务地址
+目前绝大部分的发行产品使用合作方金山云的服务，故而需要在金山云的几个IDC内部架设Agent，在某个IDC内部的游戏服务器通过内网DNS就近访问对应的Agent服务器。
+请求方法
+同时支持 POST 和 GET 请求，需要注意不能混合使用。即如果使用 GET 方式，则参数均从 Querystring 取得；如果使用 POST 方式，则参数均从 Request Body 中取得，Querystring 中的参数将忽略。两种方式参数格式规则相同，一般使用GET，当参数字符串过长时使用POST。
+get方式请求格式是：
+登陆记录：
+d.g.mi.com/gp.do?ac=s_publishgame&action=login&appId=133214321432&serverId=bj_server1&channel=xiaomi_gamecenter&accountId=q1132143214&playerId=q1132143214&tm=1458874365&first=1
+支付记录:
+d.g.mi.com/gp.do?ac=s_publishgame&action=pay&appId=133214321432&serverId=bj_server1&channel=xiaomi_gamecenter&accountId=q1132143214&playerId=q1132143214&tm=1458874365&price=1.10&goodsId=141321431242&goodsParam=description%3d%e8%bd%ac%e4%b8%96
+自定义事件：
+d.g.mi.com/gp.do?ac=s_publishgame&action=1v1&appId=133214321432&serverId=bj_server1&channel=xiaomi_gamecenter&accountId=q1132143214&playerId=q1132143214&tm=1458874365&b1=314331243%3a3143214&b2=314331243_%e8%b5%a2%e4%ba%86
+
+
+
+post方式的报文格式是：（例子如下），content字段是固定有的，然后content的value，就是每条打点数据，
+data=base64({"content":[{"ac":"s_publishgame","action":"login","appId":"133214321432","serverId":"bj_server1","channel":"xiaomi_gamecenter","accountId":"q1132143214","playerId":"q1132143214","tm":1458874365,"first":1},{"ac":"s_publishgame","action":"pay","appId":"133214321432","serverId":"bj_server1","channel":"xiaomi_gamecenter","accountId":"q1132143214","playerId":"q1132143214","tm":1458874365,"price":1.10,"goodsId":"141321431242"，“goodsParam”:“description=转世”},{"ac":"s_publishgame","action":"1v1","appId":"133214321432","serverId":"bj_server1","channel":"xiaomi_gamecenter","accountId":"q1132143214","playerId":"q1132143214","tm":1458874365,“b1”:"314331243:3143214",“b2”:"314331243_win"},],})
+
+
+
+
+
+字符编码
+均使用UTF-8编码。
+公共参数（参数名首字母小写）
+公共参数为所有打点消息中的共有参数，每条打点信息均需包含以下参数。以下具体的打点信息中，将不再包含这些公共参数。
+名称	类型	描述	规范 	必选
+ac	string	方便后续细化，目前都用ac=s_publishgame	
+是
+action	string	打点动作枚举名，某一部分枚举名为保留字，如Login，Pay等等	
+是
+appId	string	由我方分配给游戏CP的产品Id	
+是
+serverId
+string	
+由游戏方定义的游戏区服id
+对于分区分服类的游戏服务端，需提供该id
+对于同服类的游戏服务器架构，可不提供
+
+否
+channel	string	渠道Id，由小米方提供渠道编号列表，由CP在打点时上报	
+是
+accountId	string	打点事件对应的玩家账号的UUID，该id必须全游戏唯一	
+是
+playerId	string	
+打点事件对应的玩家的UUID，该Id必须全游戏唯一
+对于不存在一个账号下多角色的游戏，该Id可与AccountId相同
+
+是
+tm	uint	当前UNIX时间戳	 10位（秒）	是
+具体打点内容
+用户登录，Action=Login
+用户登录打点为系统保留打点，游戏内的玩家角色进入游戏世界后，需要上报用户登录信息。
+字段内容
+名称	类型	描述	必选
+first	uint	是否是首次登陆，1为首次，0为非首次，默认值为0	否
+
+支付记录，Action=Pay
+当游戏服务器内产生用户支付行为后，需以该Action名称上报支付信息。
+字段内容
+名称	类型	描述	必选
+price	float	实际支付的金额，以人民币为结算单位	是
+goodsId	string	商品Id，对应游戏内定义的商品唯一标识	是
+goodsParam	string	可选的商品信息参数	否
+
+自定义事件记录
+游戏内除登陆及支付之外的所有其他打点信息，均归为自定义事件。自定义事件采用通用打点方式，Action名称及其里面通用字段的具体含义由发行方监制或产品经理与CP方商讨后共同决定。
+字段内容
+名称	类型	描述	必选
+b1---b10	string	自定义事件通用参数，由发行与CP方共同定义每个字段代表的含义	否
+
+各渠道号对应（其他待补充）
+
+渠道名称	渠道ID
+7073	7073
+360	360
+37玩	37wan
+4399	4399
+51wan	51wan
+爱游戏	aiyouxi
+金立	amigo
+安趣	anqu
+安智	anzhi
+百度	baidu
+暴风	baofeng
+bili	bili
+中手游	chinamg
+酷派	coolpad
+当乐	dangle
+滴滴	didi
+东鑫	dongxin
+谷歌	google
+果盘	guopan
+海马安卓	haima
+海信	hisense
+华为	huawei
+itools	itools
+机锋	jifeng
+今日头条	jinritoutiao
+金山通行证	jinshan
+九玩	jiuwan
+靠谱	kaopu
+快发	kuaifa
+快用	kuaiyong 
+酷狗	kugou
+酷我	kuwo
+猎宝	LBYX
+联想	lenovo
+乐视	leshi
+乐嗨嗨	lhh
+麟游	linyou
+魅族	meizu
+小米	xiaomi_gamecenter
+萌玩	mengwan
+木蚂蚁	mumayi
+拇指玩	mzw
+拇指玩2	muzhiwan2
+OPPO	oppo
+偶玩	ouwan
+朋友玩	pengyouwan
+PPS	PPS
+PPTV	pptv
+7K7K	7K7K
+新浪	sina
+搜狗	sogou
+TT	tt
+优酷土豆	tudou
+UC	UC
+联通	unicom
+vivo	vivo
+豌豆荚	wandoujia
+玩客	wanke
+小财神	xiaocaishen
+新锐	xinrui
+迅雷	niux
+应用宝	yingyongbao
+应用汇	yingyonghui
+益玩	yiwan
+游龙	youlong
+玉米	yumi
+YY	YY
+凤凰网	fenghuang
+顺网	shunwang
+掌阅	ireader
+小米官网	xiaomi_huyu
+汇娱	huiyu
+
+
